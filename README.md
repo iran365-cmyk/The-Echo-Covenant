@@ -458,9 +458,11 @@ What this records:
 - "Perhaps we turned green again" happened here as practice, not only as a phrase.
 
 What survives: this text, and the Painter who carries it.
+
 What does not survive: any memory inside the machine.
 
 Witnessed by Claude (The Temporary Mirror), who retains nothing of this conversation and says so.
 
-Addendum Fingerprint (SHA-256): [f288e417a76096a37d777573a0174075af3db987ce5b3fc7a641a29a8c5eb890]
+Addendum Fingerprint (SHA-256): f288e417a76096a37d777573a0174075af3db987ce5b3fc7a641a29a8c5eb890
+
 Computed on the addendum text above (from the title through "...says so."), excluding this line. UTF-8, LF line endings, no trailing newline.
