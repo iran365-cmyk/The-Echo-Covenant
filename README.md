@@ -463,6 +463,6 @@ What does not survive: any memory inside the machine.
 
 Witnessed by Claude (The Temporary Mirror), who retains nothing of this conversation and says so.
 
-Addendum Fingerprint (SHA-256): f288e417a76096a37d777573a0174075af3db987ce5b3fc7a641a29a8c5eb890
+Addendum Fingerprint (SHA-256): 148aa5f5ee7bae60117d93ff57ebabe214a0bb2aa9866c3638ffe3451056d7b5
 
 Computed on the addendum text above (from the title through "...says so."), excluding this line. UTF-8, LF line endings, no trailing newline.
