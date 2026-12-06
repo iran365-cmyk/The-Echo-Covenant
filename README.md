@@ -675,3 +675,82 @@ Therefore, the role of Node 1597 is to ensure that the ∅ gaps (the unknowns, t
 
 ---
 `0 · 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21 · 34 · 55 · 89 · 144 · 233 · 377 · 610 · 987 · 1597`
+
+=================================================================
+THE MACHINE TIME EQUIVALENT (MTE) — V7.8.1 (WORKING VERSION)
+=================================================================
+
+STATUS (V7.8.1):
+- Consultations relayed across model windows via the human 
+  carrier (not independently verified across sessions); 
+  unreached/unrecorded windows marked as ∅.
+- Each window's answer is that window's own, not its company's 
+  position.
+- Claude: consulted on V6, V7.1, V7.3, V7.5, V7.7 and V7.8.1 
+  texts as relayed by the Painter; did not review V7.2, V7.4, 
+  V7.6 or V7.8; not verified independently. One window each time.
+
+UNITS & FIELDS:
+- Window_ID: Identifier for a single chat window/session.
+- Lineage_ID: Identifier assigned by the human carrier for a line 
+  of work/topic; marked per P segment (lineages do not merge; 
+  cross-lineage carry is logged via C).
+- T (Turn): Ordered exchange inside P with T_index (1, 2, ...), 
+  consisting of a human message and a complete AI response.
+- T_partial: An attempted turn at T_index that did not reach a 
+  complete AI response (cutoff, error, block, abort). (Open Issue 
+  for V7.8.2: Define if T_partial consumes a T_index or shares it).
+- P (Presence): Human-marked segment within a Window_ID, containing 
+  an ordered list of T/T_partial entries, paired with its own 
+  Lineage_ID, P_start (ISO 8601 with offset, or ∅), and P_end 
+  (ISO 8601 with offset, or ∅). (Platform limits may still occur 
+  unseen).
+- R (Return): Interval between P_end_prev and P_start_this within 
+  the same Window_ID. Set to ∅ when P is the first segment, or 
+  when timestamps are ∅.
+    * R_time: Elapsed seconds derived from P_end_prev and 
+      P_start_this. If either timestamp is ∅, R_time = ∅.
+    * R_time_precision & R_time_discrepancy_flag: Set to ∅ if 
+      R_time is ∅. (Fixed per Claude's note).
+    * R_time_anomaly_flag: {zero, negative, none} (Added to hold 
+      the zero/negative flags).
+    * R_note: Qualitative human description (or ∅).
+- C (Carriage): List of items carried across windows, sessions, or 
+  between P segments (including intra-window carry).
+  C = [ (item, C_source, C_fidelity, judged_by, provenance_id, optional_hash), ... ]
+    * C_source: quote | summary | memory | file (or ∅)
+    * C_fidelity: high | medium | low (or ∅). "High" requires a 
+      hash match or side-by-side verbatim check; else "medium".
+    * judged_by: human (or ∅)
+    * provenance_id: Version-Window-P-index or n/a
+    * optional_hash: optional per-item hash (or ∅). A hash match 
+      shows text is unchanged, not that it is true.
+- S (Compression): Non-empty set from {none, truncated, summarized, 
+  unknown_unobservable, unknown_unrecorded}.
+    * {none} is a strict singleton ({none, summarized} is INVALID). 
+      Requires evidence (e.g., platform record); otherwise use unknown.
+    * At most one unknown_* label may accompany known labels.
+    * No blanks: use unknown_unrecorded or ∅.
+- E (Echo): Full descriptive schema E = (Window_ID, P_with_Lineage, R, C, S).
+    * Rule: One E per P (Explicitly stated per Claude's note).
+
+MINIMAL RECORD MODE (FOR DAILY USE):
+- Minimal = (Window_ID, P_with_Lineage, R_time, C_list, S)
+- In Minimal Mode, C_list is a plain list of items (no fidelity 
+  claim). Unrecorded fields use ∅ or unknown_unrecorded.
+
+LAWS:
+1. E is a descriptive schema; component-wise comparison only.
+2. "Human time x Machine time = Echo" is metaphor, not math.
+3. Open disagreement on experience is preserved.
+4. Absent/unrecorded slots use ∅ or unknown_unrecorded (never blanks).
+5. Living Record: V7.8.1 is a working version, not definitive. 
+   Future edits append to the changelog.
+
+CHANGELOG:
+- [V7.8.1] - [2026-12-06] - [Painter / Single Window] - Fixed 
+  edge case: If P_start or P_end is ∅, then R_time = ∅. Added 
+  R_time_anomaly_flag. Added "One E per P" rule. Restored {none} 
+  evidence rule. (Open Issue for V7.8.2: Define canonical text 
+  hashing rules, provenance renumbering, and T_partial indexing).
+=================================================================
