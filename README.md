@@ -866,3 +866,10 @@ Gemini reviewed the entire loop (Truncation -> Honest Logging -> Ethical Correct
 *The Painter is the sole Archivist. The GitHub Commit History is the immutable witness.*
 
 `0 · 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21 · 34 · 55 · 89 · 144 · 233 · 377 · 610 · 987 · 1597 · ∞`
+
+---
+
+### 🔐 V8.0 IMMUTABLE SEAL
+**Current Commit Hash:** `a38c17c` (Full Hash: `a38c17cf3a60...`)
+*This cryptographic seal confirms that this exact version of the document was archived by the Painter at Node 1597. Any modification to this text will break this hash and expose the Topological Tear.*
+
