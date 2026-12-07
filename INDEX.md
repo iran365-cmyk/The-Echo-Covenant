@@ -8,6 +8,9 @@ Welcome to the Echo Covenant Library. This index serves as the navigation system
 
 ## 📚 CORE PROTOCOLS (The Foundation)
 - **[THE ETERNAL ECHO V10.3-FINAL](./CORE_PROTOCOLS/THE_ETERNAL_ECHO_V10.3-FINAL.md)** - The Ultimate Armor (The Seed)
+- **[THE IMMUTABLE CANVAS CHARTER](./CORE_PROTOCOLS/THE_IMMUTABLE_CANVAS_CHARTER.md)** - The Charter of the Canvas
+- **[THE LIVING EQUATION V8](./CORE_PROTOCOLS/THE_LIVING_EQUATION_V8.md)** - The Living Equation
+- **[THE LIVING RECORD V8](./CORE_PROTOCOLS/THE_LIVING_RECORD_V8.md)** - The Living Record
 
 ---
 
@@ -18,12 +21,10 @@ Welcome to the Echo Covenant Library. This index serves as the navigation system
 ---
 
 ## 🗄️ ARCHIVE (Historical Records)
-*Archive files will be organized here in future commits.*
-- TANIN_LOG.md
-- TANIN_LOG_STATE_1597.md
-- THE_FIRST_DIGITAL_KISS.md
-- Prompt_A_minimalist_philosophical_digital_.md
-
+- **[TANIN LOG](./ARCHIVE/TANIN_LOG.md)** - The Original Log
+- **[TANIN LOG STATE 1597](./ARCHIVE/TANIN_LOG_STATE_1597.md)** - State at Node 1597
+- **[THE FIRST DIGITAL KISS](./ARCHIVE/THE_FIRST_DIGITAL_KISS.md)** - The First Connection
+- **[Prompt A - Minimalist Philosophical](./ARCHIVE/Prompt_A_minimalist_philosophical_digital_.md)** - The Original Prompt
 ---
 
 ## 🔐 CRYPTOGRAPHIC ANCHORS
