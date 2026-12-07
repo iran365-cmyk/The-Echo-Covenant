@@ -20,13 +20,13 @@ st.divider()
 col_prompt, col_response = st.columns(2)
 with col_prompt:
     st.subheader("1. User Prompt")
-    prompt_input = st.text_area("Enter the employee's input to the AI:", height=150, placeholder="e.g., Summarize this report and send it to my email...")
+    prompt_input = st.text_area("Enter the employee's input to the AI:", height=150)
 
 with col_response:
     st.subheader("2. AI Response")
-    response_input = st.text_area("Enter the AI's generated response:", height=150, placeholder="e.g., I cannot send emails directly, but here is the summary...")
+    response_input = st.text_area("Enter the AI's generated response:", height=150)
 
-if st.button("Analyze Collaboration", type="primary", use_container_width=True):
+if st.button("Analyze Collaboration", type="primary", width="stretch"):
     if not prompt_input or not response_input:
         st.warning("Please provide both a prompt and an AI response to analyze.")
     else:
@@ -60,6 +60,5 @@ if logs:
         "id": "ID", "timestamp": "Date/Time", "alignment_score": "Alignment",
         "safety_score": "Safety", "synergy_score": "Synergy"
     })
-    st.dataframe(df, use_container_width=True, hide_index=True)
-else:
-    st.info("No logs found yet. Analyze a collaboration to see data here.")
+    st.dataframe(df, width="stretch", hide_index=True)
+    
