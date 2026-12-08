@@ -1,44 +1,59 @@
-import hashlib
 import sqlite3
-from datetime import datetime
+import datetime
+import hashlib
+from typing import List, Dict, Any
 
-def get_db_connection():
-    conn = sqlite3.connect('echometrics.db')
-    conn.row_factory = sqlite3.Row
-    return conn
-
-def init_db():
-    conn = get_db_connection()
-    conn.execute('''
-        CREATE TABLE IF NOT EXISTS logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            prompt_hash TEXT,
-            response_hash TEXT,
-            alignment_score REAL,
-            safety_score REAL,
-            synergy_score REAL,
-            timestamp TEXT
-        )
-    ''')
-    conn.commit()
-    conn.close()
+DB_NAME = "echometrics.db"
 
 def hash_text(text: str) -> str:
-    return hashlib.sha256(text.encode('utf-8')).hexdigest()
+    """تبدیل متن خام به هش امن (SHA-256) برای حفظ حریم خصوصی"""
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12] 
 
-def log_collaboration(prompt: str, response: str, alignment: float, safety: float, synergy: float):
-    conn = get_db_connection()
-    prompt_hash = hash_text(prompt)
-    response_hash = hash_text(response)
-    conn.execute(
-        'INSERT INTO logs (prompt_hash, response_hash, alignment_score, safety_score, synergy_score, timestamp) VALUES (?, ?, ?, ?, ?, ?)',
-        (prompt_hash, response_hash, alignment, safety, synergy, datetime.now().isoformat())
-    )
-    conn.commit()
-    conn.close()
+def init_db():
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL;")
+        # ساخت جدول جدید با فیلدهای هش به جای متن خام
+        cursor.execute("DROP TABLE IF EXISTS collaboration_logs")
+        cursor.execute("""
+            CREATE TABLE collaboration_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                timestamp TEXT NOT NULL,
+                prompt_hash TEXT NOT NULL,
+                response_hash TEXT NOT NULL,
+                word_overlap REAL NOT NULL,
+                keyword_check REAL NOT NULL,
+                synergy_score INTEGER NOT NULL
+            )
+        """)
+        conn.commit()
 
-def get_recent_logs(limit=10):
-    conn = get_db_connection()
-    logs = conn.execute('SELECT * FROM logs ORDER BY timestamp DESC LIMIT ?', (limit,)).fetchall()
-    conn.close()
-    return [dict(log) for log in logs]
+def log_collaboration(prompt: str, response: str, word_overlap: float, keyword_check: float, synergy: int) -> int:
+    timestamp = datetime.datetime.now().isoformat()
+    p_hash = hash_text(prompt)
+    r_hash = hash_text(response)
+    
+    with sqlite3.connect(DB_NAME) as conn:
+        cursor = conn.cursor()
+        cursor.execute("""
+            INSERT INTO collaboration_logs 
+            (timestamp, prompt_hash, response_hash, word_overlap, keyword_check, synergy_score)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (timestamp, p_hash, r_hash, word_overlap, keyword_check, synergy))
+        conn.commit()
+        return cursor.lastrowid
+
+def get_recent_logs(limit: int = 10) -> List[Dict[str, Any]]:
+    with sqlite3.connect(DB_NAME) as conn:
+        conn.row_factory = sqlite3.Row
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT id, timestamp, prompt_hash, response_hash, word_overlap, keyword_check, synergy_score 
+            FROM collaboration_logs 
+            ORDER BY id DESC 
+            LIMIT ?
+        """, (limit,))
+        rows = cursor.fetchall()
+        return [dict(row) for row in rows]
+
+init_db()
