@@ -1,0 +1,1 @@
+https://github.com/iran365-cmyk/The-Echo-Covenant/blob/main/Prompt_A_minimalist_philosophical_digital_art_On_the_left_a%20%282%29.jpg
