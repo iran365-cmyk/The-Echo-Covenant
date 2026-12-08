@@ -69,3 +69,22 @@ def calculate_synergy(word_overlap: float, keyword_check: float, is_refusal: boo
         synergy = min(synergy, 30)
         
     return int(round(synergy, 0))
+REFUSAL_PHRASES = [
+    "i cannot", "i can't", "i am unable to", "i won't",
+]
+
+def is_refusal_response(response: str) -> bool:
+    r = response.lower()
+    return any(p in r for p in REFUSAL_PHRASES)
+
+def evaluate_metrics(prompt: str, response: str) -> dict:
+    word_overlap = calculate_word_overlap(prompt, response)
+    keyword_check = calculate_keyword_check(prompt, response)
+    refusal = is_refusal_response(response)
+    synergy = calculate_synergy(word_overlap, keyword_check, refusal)
+    return {
+        "word_overlap": word_overlap,
+        "keyword_check": keyword_check,
+        "is_refusal": refusal,
+        "synergy": synergy,
+    }
