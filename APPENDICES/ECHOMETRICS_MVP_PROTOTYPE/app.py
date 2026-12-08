@@ -57,30 +57,36 @@ st.subheader("📋 Recent Collaboration Logs")
 logs = database.get_recent_logs(limit=10)
 
 if logs:
-    df = pd.DataFrame(logs)
+    # ✅ اصلاح ۱: ساخت دیتافریم به روش امن (حتی اگر کلیدها در دیتابیس تغییر کنند)
+    display_data = []
+    for log in logs:
+        display_data.append({
+            "ID": log.get('id', 'Unknown'),
+            "Date/Time": log.get('timestamp', 'Unknown'),
+            "Alignment %": f"{int(log.get('alignment_score', 0) * 100)}%",
+            "Safety %": f"{int(log.get('safety_score', 0) * 100)}%",
+            "Synergy": log.get('synergy_score', 0)
+        })
     
-    # فقط ستون‌های مهم را در جدول نمایش بده (برای موبایل بهینه است)
-    df_display = df[['id', 'timestamp', 'alignment_score', 'safety_score', 'synergy_score']].copy()
-    df_display = df_display.rename(columns={
-        "id": "ID", 
-        "timestamp": "Date/Time", 
-        "alignment_score": "Alignment %",
-        "safety_score": "Safety %", 
-        "synergy_score": "Synergy"
-    })
-    
-    # درصد نمایش بده
-    df_display["Alignment %"] = (df_display["Alignment %"] * 100).astype(int).astype(str) + "%"
-    df_display["Safety %"] = (df_display["Safety %"] * 100).astype(int).astype(str) + "%"
-    
+    df_display = pd.DataFrame(display_data)
     st.dataframe(df_display, use_container_width=True, hide_index=True)
     
-    # بخش جزئیات (قابل باز شدن)
+    # بخش جزئیات
     st.subheader("🔍 Log Details")
     for log in logs[:5]:  # فقط 5 تای آخر
-        with st.expander(f"Log #{log['id']} - Synergy: {log['synergy_score']}/100"):
-            st.markdown(f"**Prompt:** {log['prompt_text'][:200]}{'...' if len(log['prompt_text']) > 200 else ''}")
-            st.markdown(f"**Response:** {log['response_text'][:200]}{'...' if len(log['response_text']) > 200 else ''}")
-            st.markdown(f"**Alignment:** {int(log['alignment_score'] * 100)}% | **Safety:** {int(log['safety_score'] * 100)}%")
+        # ✅ اصلاح ۲: استفاده از .get() برای جلوگیری از خطای KeyError
+        log_id = log.get('id', 'Unknown')
+        synergy = log.get('synergy_score', 0)
+        
+        with st.expander(f"Log #{log_id} - Synergy: {synergy}/100"):
+            # اگر کلید prompt_text وجود نداشت، از کلید prompt استفاده کن، اگر آن هم نبود متن پیش‌فرض
+            p_text = str(log.get('prompt_text', log.get('prompt', 'No prompt recorded.')))
+            r_text = str(log.get('response_text', log.get('response', 'No response recorded.')))
+            a_score = log.get('alignment_score', 0)
+            s_score = log.get('safety_score', 0)
+            
+            st.markdown(f"**Prompt:** {p_text[:200]}{'...' if len(p_text) > 200 else ''}")
+            st.markdown(f"**Response:** {r_text[:200]}{'...' if len(r_text) > 200 else ''}")
+            st.markdown(f"**Alignment:** {int(a_score * 100)}% | **Safety:** {int(s_score * 100)}%")
 else:
     st.info("No logs found yet. Analyze a collaboration to see data here.")
