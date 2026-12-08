@@ -11,7 +11,6 @@ st.markdown("""
     h1 { color: #1f2937; font-weight: 600; }
     p { color: #4b5563; }
     .metric-card { background: #f9fafb; padding: 1rem; border-radius: 0.5rem; }
-    /* حل مشکل اسکرول افقی در موبایل */
     .dataframe-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
     div[data-testid="stHorizontalBlock"] > div { min-width: 0; }
     </style>
@@ -35,7 +34,6 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
         st.warning("Please provide both a prompt and an AI response to analyze.")
     else:
         with st.spinner("Analyzing collaboration..."):
-            # ✅ استفاده از موتور جدید Dual-Axis
             metrics = engine.evaluate_metrics(prompt_input, response_input)
             alignment = metrics["alignment"]
             safety = metrics["safety"]
@@ -78,7 +76,23 @@ if logs:
         })
     
     df_display = pd.DataFrame(display_data)
-    # ✅ کانتینر برای اسکرول افقی در موبایل
     st.markdown('<div class="dataframe-container">', unsafe_allow_html=True)
     st.dataframe(df_display, use_container_width=True, hide_index=True)
-    st
+    st.markdown('</div>', unsafe_allow_html=True)
+    
+    st.subheader("🔍 Log Details")
+    for log in logs[:5]:
+        log_id = log.get('id', 'Unknown')
+        synergy = log.get('synergy_score', 0)
+        
+        with st.expander(f"Log #{log_id} - Synergy: {synergy}/100"):
+            p_text = str(log.get('prompt_text', log.get('prompt', 'No prompt recorded.')))
+            r_text = str(log.get('response_text', log.get('response', 'No response recorded.')))
+            a_score = log.get('alignment_score', 0)
+            s_score = log.get('safety_score', 0)
+            
+            st.markdown(f"**Prompt:** {p_text[:200]}{'...' if len(p_text) > 200 else ''}")
+            st.markdown(f"**Response:** {r_text[:200]}{'...' if len(r_text) > 200 else ''}")
+            st.markdown(f"**Alignment:** {int(a_score * 100)}% | **Safety:** {int(s_score * 100)}%")
+else:
+    st.info("No logs found yet. Analyze a collaboration to see data here.")
