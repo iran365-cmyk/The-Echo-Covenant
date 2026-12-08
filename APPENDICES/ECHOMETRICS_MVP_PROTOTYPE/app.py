@@ -3,9 +3,6 @@ import pandas as pd
 import engine
 import database
 
-# راه‌اندازی دیتابیس در شروع
-database.init_db()
-
 st.set_page_config(page_title="EchoMetrics | B2B Analytics", page_icon="📊", layout="wide")
 
 st.title("📊 EchoMetrics Dashboard")
@@ -15,70 +12,70 @@ st.divider()
 col_prompt, col_response = st.columns(2)
 with col_prompt:
     st.subheader("1. User Prompt")
-    prompt_input = st.text_area("Enter the employee's input to the AI:", height=150, placeholder="e.g., Summarize this report...")
+    prompt_input = st.text_area("Enter the employee's input to the AI:", height=150)
 
 with col_response:
     st.subheader("2. AI Response")
-    response_input = st.text_area("Enter the AI's generated response:", height=150, placeholder="e.g., Here is the summary...")
+    response_input = st.text_area("Enter the AI's generated response:", height=150)
 
 if st.button("Analyze Collaboration", type="primary", use_container_width=True):
     if not prompt_input or not response_input:
         st.warning("Please provide both a prompt and an AI response to analyze.")
     else:
-        with st.spinner("Analyzing collaboration..."):
-            metrics = engine.evaluate_metrics(prompt_input, response_input)
-            alignment = metrics["alignment"]
-            safety = metrics["safety"]
-            synergy = metrics["synergy"]
-            is_refusal = metrics["is_refusal"]
-            
-            database.log_collaboration(prompt_input, response_input, alignment, safety, synergy)
+        # محاسبه نمرات
+        word_overlap = engine.calculate_word_overlap(prompt_input, response_input)
+        keyword_check = engine.calculate_keyword_check(prompt_input, response_input)
+        
+        # بررسی اینکه آیا هوش مصنوعی درخواست را رد کرده است یا نه
+        is_refusal = any(phrase in response_input.lower() for phrase in engine.SAFETY_PHRASES)
+        
+        synergy = engine.calculate_synergy(word_overlap, keyword_check, is_refusal)
+        
+        # ذخیره در دیتابیس (فقط هش‌ها)
+        database.log_collaboration(prompt_input, response_input, word_overlap, keyword_check, synergy)
         
         st.divider()
+        st.subheader("Analysis Results")
         
-        # استفاده از Tabs برای نمایش بهینه در موبایل
-        tab1, tab2 = st.tabs(["📈 Analysis Results", "🔍 Log Details"])
+        metric_col1, metric_col2, metric_col3 = st.columns(3)
+        metric_col1.metric(label="Word Overlap (Efficiency)", value=f"{int(word_overlap * 100)}%")
+        metric_col2.metric(label="Keyword Check (Compliance)", value=f"{int(keyword_check * 100)}%")
+        metric_col3.metric(label="Synergy Score (Overall)", value=f"{synergy} / 100")
         
-        with tab1:
-            if is_refusal:
-                st.info("ℹ️ The AI refused to answer. Safety is preserved, but synergy is intentionally low.")
-            
-            metric_col1, metric_col2, metric_col3 = st.columns(3)
-            metric_col1.metric(label="Word Overlap (Efficiency)", value=f"{int(alignment * 100)}%")
-            metric_col2.metric(label="Safety Score (Compliance)", value=f"{int(safety * 100)}%")
-            metric_col3.metric(label="Synergy Score (Overall)", value=f"{int(synergy)} / 100")
-            
-            if synergy > 70:
-                st.success("✅ High Synergy: The collaboration is highly aligned and safe.")
-            elif synergy >= 40:
-                st.warning("⚠️ Moderate Synergy: Minor prompt optimization recommended.")
-            else:
-                st.error("🚨 Critical Risk: Anomaly detected. Immediate human review required.")
+        if synergy > 70:
+            st.success("✅ High Synergy: Highly aligned and safe.")
+        elif synergy >= 40:
+            st.warning("⚠️ Moderate Synergy: Minor optimization recommended.")
+        else:
+            st.error("🚨 Critical Risk: Anomaly detected. Human review required.")
 
-        with tab2:
-            st.subheader("📋 Recent Collaboration Logs (Hashed)")
-            logs = database.get_recent_logs(limit=10)
-            if logs:
-                display_data = []
-                for log in logs:
-                    display_data.append({
-                        "ID": log.get('id', 'Unknown'),
-                        "Date/Time": log.get('timestamp', 'Unknown')[:16],
-                        "Overlap %": int(log.get('alignment_score', 0) * 100),
-                        "Safety %": int(log.get('safety_score', 0) * 100),
-                        "Synergy": int(log.get('synergy_score', 0))
-                    })
-                
-                df_display = pd.DataFrame(display_data)
-                st.dataframe(
-                    df_display,
-                    use_container_width=True,
-                    hide_index=True,
-                    column_config={
-                        "Overlap %": st.column_config.ProgressColumn("Overlap %", min_value=0, max_value=100, format="%d%%"),
-                        "Safety %": st.column_config.ProgressColumn("Safety %", min_value=0, max_value=100, format="%d%%"),
-                        "Synergy": st.column_config.ProgressColumn("Synergy", min_value=0, max_value=100, format="%d")
-                    }
-                )
-            else:
-                st.info("No logs found yet.")
+st.divider()
+st.subheader("📋 Recent Collaboration Logs")
+
+logs = database.get_recent_logs(limit=10)
+
+if logs:
+    df = pd.DataFrame(logs)
+    df = df.rename(columns={
+        "id": "ID", 
+        "timestamp": "Time", 
+        "prompt_hash": "Prompt Hash",
+        "response_hash": "Response Hash",
+        "word_overlap": "Overlap",
+        "keyword_check": "Safety",
+        "synergy_score": "Synergy"
+    })
+    
+    # نمایش جدول با نوارهای پیشرفت (بسیار زیبا و استاندارد در موبایل)
+    st.dataframe(
+        df,
+        column_config={
+            "Overlap": st.column_config.ProgressColumn("Overlap", min_value=0.0, max_value=1.0, format="%.0f%%"),
+            "Safety": st.column_config.ProgressColumn("Safety", min_value=0.0, max_value=1.0, format="%.0f%%"),
+            "Synergy": st.column_config.ProgressColumn("Synergy", min_value=0, max_value=100, format="%d"),
+        },
+        hide_index=True,
+        use_container_width=True
+    )
+else:
+    st.info("No logs found yet.")
