@@ -96,3 +96,4 @@ if logs:
             st.markdown(f"**Alignment:** {int(a_score * 100)}% | **Safety:** {int(s_score * 100)}%")
 else:
     st.info("No logs found yet. Analyze a collaboration to see data here.")
+# Force Reboot
