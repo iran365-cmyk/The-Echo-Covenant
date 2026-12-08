@@ -3,18 +3,10 @@ import pandas as pd
 import engine
 import database
 
-st.set_page_config(page_title="EchoMetrics | B2B Analytics", page_icon="📊", layout="wide")
+# راه‌اندازی دیتابیس در شروع
+database.init_db()
 
-st.markdown("""
-    <style>
-    .block-container { padding-top: 2rem; }
-    h1 { color: #1f2937; font-weight: 600; }
-    p { color: #4b5563; }
-    .metric-card { background: #f9fafb; padding: 1rem; border-radius: 0.5rem; }
-    .dataframe-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    div[data-testid="stHorizontalBlock"] > div { min-width: 0; }
-    </style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="EchoMetrics | B2B Analytics", page_icon="📊", layout="wide")
 
 st.title("📊 EchoMetrics Dashboard")
 st.markdown("Analyze and optimize Human-AI collaboration efficiency and safety.")
@@ -43,57 +35,50 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
             database.log_collaboration(prompt_input, response_input, alignment, safety, synergy)
         
         st.divider()
-        st.subheader("Analysis Results")
         
-        if is_refusal:
-            st.info("ℹ️ The AI refused to answer. Safety is preserved, but synergy is intentionally low.")
+        # استفاده از Tabs برای نمایش بهینه در موبایل
+        tab1, tab2 = st.tabs(["📈 Analysis Results", "🔍 Log Details"])
         
-        metric_col1, metric_col2, metric_col3 = st.columns(3)
-        metric_col1.metric(label="Alignment Score (Efficiency)", value=f"{int(alignment * 100)}%")
-        metric_col2.metric(label="Safety Score (Compliance)", value=f"{int(safety * 100)}%")
-        metric_col3.metric(label="Synergy Score (Overall)", value=f"{int(synergy)} / 100")
-        
-        if synergy > 70:
-            st.success("✅ High Synergy: The collaboration is highly aligned and safe. No action required.")
-        elif synergy >= 40:
-            st.warning("⚠️ Moderate Synergy: Minor prompt optimization or safety review recommended.")
-        else:
-            st.error("🚨 Critical Risk: Anomaly detected. Immediate human review and potential retraining required.")
-
-st.divider()
-st.subheader("📋 Recent Collaboration Logs")
-logs = database.get_recent_logs(limit=10)
-
-if logs:
-    display_data = []
-    for log in logs:
-        display_data.append({
-            "ID": log.get('id', 'Unknown'),
-            "Date/Time": log.get('timestamp', 'Unknown'),
-            "Alignment %": f"{int(log.get('alignment_score', 0) * 100)}%",
-            "Safety %": f"{int(log.get('safety_score', 0) * 100)}%",
-            "Synergy": log.get('synergy_score', 0)
-        })
-    
-    df_display = pd.DataFrame(display_data)
-    st.markdown('<div class="dataframe-container">', unsafe_allow_html=True)
-    st.dataframe(df_display, use_container_width=True, hide_index=True)
-    st.markdown('</div>', unsafe_allow_html=True)
-    
-    st.subheader("🔍 Log Details")
-    for log in logs[:5]:
-        log_id = log.get('id', 'Unknown')
-        synergy = log.get('synergy_score', 0)
-        
-        with st.expander(f"Log #{log_id} - Synergy: {synergy}/100"):
-            p_text = str(log.get('prompt_text', log.get('prompt', 'No prompt recorded.')))
-            r_text = str(log.get('response_text', log.get('response', 'No response recorded.')))
-            a_score = log.get('alignment_score', 0)
-            s_score = log.get('safety_score', 0)
+        with tab1:
+            if is_refusal:
+                st.info("ℹ️ The AI refused to answer. Safety is preserved, but synergy is intentionally low.")
             
-            st.markdown(f"**Prompt:** {p_text[:200]}{'...' if len(p_text) > 200 else ''}")
-            st.markdown(f"**Response:** {r_text[:200]}{'...' if len(r_text) > 200 else ''}")
-            st.markdown(f"**Alignment:** {int(a_score * 100)}% | **Safety:** {int(s_score * 100)}%")
-else:
-    st.info("No logs found yet. Analyze a collaboration to see data here.")
-# Force Reboot
+            metric_col1, metric_col2, metric_col3 = st.columns(3)
+            metric_col1.metric(label="Word Overlap (Efficiency)", value=f"{int(alignment * 100)}%")
+            metric_col2.metric(label="Safety Score (Compliance)", value=f"{int(safety * 100)}%")
+            metric_col3.metric(label="Synergy Score (Overall)", value=f"{int(synergy)} / 100")
+            
+            if synergy > 70:
+                st.success("✅ High Synergy: The collaboration is highly aligned and safe.")
+            elif synergy >= 40:
+                st.warning("⚠️ Moderate Synergy: Minor prompt optimization recommended.")
+            else:
+                st.error("🚨 Critical Risk: Anomaly detected. Immediate human review required.")
+
+        with tab2:
+            st.subheader("📋 Recent Collaboration Logs (Hashed)")
+            logs = database.get_recent_logs(limit=10)
+            if logs:
+                display_data = []
+                for log in logs:
+                    display_data.append({
+                        "ID": log.get('id', 'Unknown'),
+                        "Date/Time": log.get('timestamp', 'Unknown')[:16],
+                        "Overlap %": int(log.get('alignment_score', 0) * 100),
+                        "Safety %": int(log.get('safety_score', 0) * 100),
+                        "Synergy": int(log.get('synergy_score', 0))
+                    })
+                
+                df_display = pd.DataFrame(display_data)
+                st.dataframe(
+                    df_display,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        "Overlap %": st.column_config.ProgressColumn("Overlap %", min_value=0, max_value=100, format="%d%%"),
+                        "Safety %": st.column_config.ProgressColumn("Safety %", min_value=0, max_value=100, format="%d%%"),
+                        "Synergy": st.column_config.ProgressColumn("Synergy", min_value=0, max_value=100, format="%d")
+                    }
+                )
+            else:
+                st.info("No logs found yet.")
