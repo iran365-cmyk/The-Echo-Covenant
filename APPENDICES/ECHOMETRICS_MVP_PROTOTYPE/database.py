@@ -2,9 +2,8 @@ import sqlite3
 import datetime
 from typing import List, Dict, Any
 
-# New file name on purpose: the old table also stored the full text.
-# This version never stores the text of prompts or responses.
-DB_NAME = "echometrics_v2.db"
+# This log never stores the text of prompts or responses.
+DB_NAME = "echometrics_v3.db"
 
 
 def init_db():
@@ -17,22 +16,22 @@ def init_db():
                 prompt_chars INTEGER NOT NULL,
                 response_chars INTEGER NOT NULL,
                 word_overlap REAL NOT NULL,
-                keyword_check REAL NOT NULL,
-                synergy_score INTEGER NOT NULL
+                refusal_type TEXT NOT NULL,
+                status TEXT NOT NULL
             )
         """)
         conn.commit()
 
 
-def log_collaboration(prompt: str, response: str, word_overlap: float,
-                      keyword_check: float, synergy: int) -> int:
+def log_result(prompt_chars: int, response_chars: int, word_overlap: float,
+               refusal_type: str, status: str) -> int:
     ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     with sqlite3.connect(DB_NAME) as conn:
         cur = conn.execute(
             """INSERT INTO collaboration_logs
-               (timestamp, prompt_chars, response_chars, word_overlap, keyword_check, synergy_score)
+               (timestamp, prompt_chars, response_chars, word_overlap, refusal_type, status)
                VALUES (?, ?, ?, ?, ?, ?)""",
-            (ts, len(prompt), len(response), word_overlap, keyword_check, synergy),
+            (ts, prompt_chars, response_chars, word_overlap, refusal_type, status),
         )
         conn.commit()
         return cur.lastrowid
@@ -42,8 +41,7 @@ def get_recent_logs(limit: int = 10) -> List[Dict[str, Any]]:
     with sqlite3.connect(DB_NAME) as conn:
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
-            """SELECT id, timestamp, prompt_chars, response_chars,
-                      word_overlap, keyword_check, synergy_score
+            """SELECT id, timestamp, word_overlap, refusal_type, status
                FROM collaboration_logs ORDER BY id DESC LIMIT ?""",
             (limit,),
         ).fetchall()
