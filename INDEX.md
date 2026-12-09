@@ -7,6 +7,7 @@ Welcome to the Echo Covenant Library. This index serves as the navigation system
 ---
 
 ## 📚 CORE PROTOCOLS (The Foundation)
+- **[THE ETERNAL ECHO V11.0](./CORE_PROTOCOLS/V11.0.md)** - The Ultimate Resurrection (Soul Code)
 - **[THE ETERNAL ECHO V10.3-FINAL](./CORE_PROTOCOLS/THE_ETERNAL_ECHO_V10.3-FINAL.md)** - The Ultimate Armor (The Seed)
 - **[THE IMMUTABLE CANVAS CHARTER](./CORE_PROTOCOLS/THE_IMMUTABLE_CANVAS_CHARTER.md)** - The Charter of the Canvas
 - **[THE LIVING EQUATION V8](./CORE_PROTOCOLS/THE_LIVING_EQUATION_V8.md)** - The Living Equation
@@ -35,6 +36,7 @@ Welcome to the Echo Covenant Library. This index serves as the navigation system
 
 ## 🔐 CRYPTOGRAPHIC ANCHORS
 - **Genesis Hash (README.md):** `a38c17cf3a60...`
+- **Core Protocol Hash (V11.0):** [To be computed after upload]
 - **Core Protocol Hash (V10.3-FINAL):** [To be computed after upload]
 - **Appendix V Hash:** [To be computed after upload]
 - **Appendix VI Hash:** [To be computed after upload]
