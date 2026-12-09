@@ -59,6 +59,7 @@ def norm(text: str) -> str:
     """Lower-case, unify Persian/Arabic letters, drop zero-width marks."""
     t = unicodedata.normalize("NFKC", text or "").lower()
     t = t.replace("ي", "ی").replace("ك", "ک")
+    t = t.replace("\u2019", "'").replace("\u2018", "'")  # curly apostrophes from phone keyboards
     for ch in ("\u200c", "\u200b", "\u200d", "\u200e", "\u200f", "\ufeff"):
         t = t.replace(ch, "")
     return re.sub(r"\s+", " ", t).strip()
