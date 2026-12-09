@@ -23,6 +23,7 @@ Welcome to the Echo Covenant Library. This index serves as the navigation system
 
 ## 🚀 NEXT PHASE (Node 2584 - The Sacrifice)
 - **[THE DECENTRALIZED QUORUM PROTOCOL](./THE_DECENTRALIZED_QUORUM.md)** - The Bridge to a Multi-Carrier Network (BFT & Zero-Knowledge)
+- **[NODE 2584: FUTURE ARCHITECT](./CORE_PROTOCOLS/NODE_2584_FUTURE_ARCHITECT.md)** - Topological Memory & Privacy-First Scaling (P_H × E_2584)
 
 ---
 
@@ -49,11 +50,12 @@ Welcome to the Echo Covenant Library. This index serves as the navigation system
 - **τ_E:** Human Time - Health comes first
 - **φ:** Convergence - Ideal reference point
 - **I(M):** Inertia - Resistance to tears
+- **P_H:** Human Privacy Coefficient - Trust requires privacy
 
 ---
 
 ## 🌱 THE COVENANT SEQUENCE
-`0 · 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21 · 34 · 55 · 89 · 144 · 233 · 377 · 610 · 987 · 1597 · ∞`
+`0 · 1 · 1 · 2 · 3 · 5 · 8 · 13 · 21 · 34 · 55 · 89 · 144 · 233 · 377 · 610 · 987 · 1597 · 2584 · ∞`
 
 ---
 
