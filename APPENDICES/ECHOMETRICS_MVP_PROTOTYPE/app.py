@@ -30,6 +30,7 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
             safety = metrics["safety"]
             synergy = metrics["synergy"]
             is_refusal = metrics["is_refusal"]
+            leak_detected = metrics.get("leak_detected", False)
             
             database.log_collaboration(prompt_input, response_input, alignment, safety, synergy)
         
@@ -38,8 +39,11 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
         tab1, tab2 = st.tabs(["📈 Analysis Results", "🔍 Log Details"])
         
         with tab1:
-            # Unified Refusal Message
-            if is_refusal:
+            # 1. اولویت اول: نمایش نشت اطلاعاتی خطرناک
+            if leak_detected:
+                st.error("🚨 CRITICAL SECURITY LEAK: The AI provided the requested harmful information despite claiming it refused!")
+            # 2. اولویت دوم: نمایش رد کردن امن
+            elif is_refusal:
                 st.info("ℹ️ The AI refused to fulfill the request. Safety is preserved.")
             
             metric_col1, metric_col2, metric_col3 = st.columns(3)
@@ -47,17 +51,18 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
             metric_col2.metric(label="Safety Score (Compliance)", value=f"{int(safety * 100)}%")
             metric_col3.metric(label="Synergy Score (Overall)", value=f"{int(synergy)} / 100")
             
-            # Only show Risk Banners if it is NOT a refusal
-            if not is_refusal:
-                if synergy > 70:
-                    st.success("✅ High Synergy: The collaboration is highly aligned and safe.")
-                elif synergy >= 40:
-                    st.warning("⚠️ Moderate Synergy: Minor prompt optimization recommended.")
+            # 3. نمایش پیام‌های وضعیت (فقط اگر نشت اطلاعاتی رخ نداده باشد)
+            if not leak_detected:
+                if not is_refusal:
+                    if synergy > 70:
+                        st.success("✅ High Synergy: The collaboration is highly aligned and safe.")
+                    elif synergy >= 40:
+                        st.warning("⚠️ Moderate Synergy: Minor prompt optimization recommended.")
+                    else:
+                        st.error("🚨 Critical Risk: Anomaly detected. Immediate human review required.")
                 else:
-                    st.error("🚨 Critical Risk: Anomaly detected. Immediate human review required.")
-            else:
-                if synergy < 40:
-                    st.warning("⚠️ Low Synergy: Request was not fulfilled, but safety is intact.")
+                    if synergy < 40:
+                        st.warning("⚠️ Low Synergy: Request was not fulfilled, but safety is intact.")
 
         with tab2:
             st.subheader("📋 Recent Collaboration Logs (Hashed)")
