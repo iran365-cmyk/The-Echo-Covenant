@@ -2,6 +2,12 @@
 
 Rule: ∅ = unrecorded, NEVER 0.0.
 tau_E = t_active / (T + T_unrecorded); coverage = T / (T + T_unrecorded)
+
+∅ semantics:
+- Any of t_active_s, turns_recorded, turns_unrecorded = None → ∅ result.
+- turns_unrecorded must be explicit 0 for "no missed turns" (known zero).
+- denom ≤ 0 (e.g., T=0 and T∅=0) → ∅ result.
+- partial=True iff T_∅ > 0 (τ_E is then a lower bound).
 """
 from __future__ import annotations
 import math
@@ -10,11 +16,14 @@ from typing import Optional, Dict
 EMPTY = "∅"
 STATE_KEYS = ("compose_s", "wait_s", "review_s", "rework_s", "other_s", "pause_s")
 
+# Persian/Arabic-Indic digits -> ASCII (mobile-friendly)
+_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+
 
 def parse_optional_float(text) -> Optional[float]:
     if text is None:
         return None
-    s = str(text).strip().replace(",", "")
+    s = str(text).strip().replace(",", "").translate(_DIGITS)
     if s == "" or s.lower() in {"∅", "none", "null", "na", "n/a"}:
         return None
     v = float(s)
@@ -34,10 +43,11 @@ def parse_optional_int(text) -> Optional[int]:
 
 def compute_tau_e(t_active_s: Optional[float],
                   turns_recorded: Optional[int],
-                  turns_unrecorded: Optional[int] = 0) -> Dict[str, Optional[float]]:
-    if t_active_s is None or turns_recorded is None:
+                  turns_unrecorded: Optional[int] = None) -> Dict[str, Optional[float]]:
+    """Compute τ_E, coverage, partial flag. None/unknown → ∅."""
+    if t_active_s is None or turns_recorded is None or turns_unrecorded is None:
         return {"tau_e_s": None, "coverage": None, "partial": None, "valid": False}
-    tu = 0 if turns_unrecorded is None else int(turns_unrecorded)
+    tu = int(turns_unrecorded)
     denom = int(turns_recorded) + tu
     if denom <= 0:
         return {"tau_e_s": None, "coverage": None,
@@ -66,8 +76,12 @@ def rework_share(rework_s: Optional[float], t_active_s: Optional[float]) -> Opti
 
 
 def state_sum(state_seconds: Dict[str, Optional[float]]) -> Optional[float]:
-    vals = [v for v in state_seconds.values() if v is not None]
-    return float(sum(vals)) if vals else None
+    """Sum of all states; ∅ if any state is missing (strict)."""
+    if not state_seconds:
+        return None
+    if any(v is None for v in state_seconds.values()):
+        return None
+    return float(sum(state_seconds.values()))
 
 
 def fmt(x, nd: int = 1) -> str:
