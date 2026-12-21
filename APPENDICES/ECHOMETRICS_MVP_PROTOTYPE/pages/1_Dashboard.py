@@ -43,9 +43,8 @@ with st.expander("⏱️ MTE Time Layer (optional) — human time", expanded=Fal
     T_txt = c2.text_input("T (recorded turns)", key="mte_T", placeholder="e.g., 2")
     Tu_txt = c3.text_input("T_∅ (unrecorded turns)", key="mte_Tu", value="0")
 
-    mcol1, mcol2 = st.columns([1, 2])
-    method = mcol1.selectbox("method", ["timer", "estimated"], key="mte_method")
-    l2 = mcol2.checkbox("Level 2: state decomposition provided", key="mte_l2")
+    method = st.selectbox("method", ["timer", "estimated"], key="mte_method")
+    l2 = st.toggle("Level 2: state decomposition provided", key="mte_l2")
 
     state_vals = {}
     if l2:
