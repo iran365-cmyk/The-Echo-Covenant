@@ -25,8 +25,11 @@ with col_response:
 # MTE Time Layer (optional) — blank = ∅, never 0
 # ─────────────────────────────────────────────────────────────
 with st.expander("⏱️ MTE Time Layer (optional) — human time", expanded=False):
-    st.caption("Blank = ∅ (unrecorded, never 0). Denominator is T + T∅. "
-               "Level 2 adds state decomposition for H and rework share.")
+    st.caption(
+        "Blank = ∅ (unrecorded, never 0). Denominator is T + T∅. "
+        "Level 2 adds state decomposition for H and rework share. "
+        "T∅ defaults to 0 (assumes no missed turns); clear it to mark T∅ as unknown (∅)."
+    )
     c1, c2, c3 = st.columns(3)
     t_active_txt = c1.text_input("t_active (seconds)", key="mte_t_active", placeholder="e.g., 220.6")
     T_txt = c2.text_input("T (recorded turns)", key="mte_T", placeholder="e.g., 2")
@@ -66,23 +69,35 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
 
             # ─── MTE: parse & compute (never blocks quality analysis) ───
             t_active = None
+            T = None
+            Tu = None
             states = {}
             H = None
             rshare = None
             mte_result = {"tau_e_s": None, "coverage": None, "partial": None, "valid": False}
             mte_payload = None
+            mte_parse_error = None
             try:
                 t_active = mte_calc.parse_optional_float(t_active_txt)
                 T = mte_calc.parse_optional_int(T_txt)
-                Tu = mte_calc.parse_optional_int(Tu_txt) or 0
+                Tu = mte_calc.parse_optional_int(Tu_txt)  # no `or 0`: blank = ∅
                 mte_result = mte_calc.compute_tau_e(t_active, T, Tu)
 
                 if l2:
                     states = {k: mte_calc.parse_optional_float(v)
                               for k, v in state_vals.items()}
+                    # H requires all 6 states (full distribution)
                     if states and all(v is not None for v in states.values()):
                         H = mte_calc.compute_entropy_bits(states)
+                    # rework_share needs only rework_s and t_active
+                    if states:
                         rshare = mte_calc.rework_share(states.get("rework_s"), t_active)
+
+                # Honest level: 2 only if l2 and at least one state was provided
+                has_state = bool(states) and any(v is not None for v in states.values())
+                mte_level = 2 if (l2 and has_state) else (
+                    1 if (t_active is not None or T is not None) else 0
+                )
 
                 mte_payload = {
                     "t_active_s": t_active,
@@ -96,9 +111,10 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
                     "rework_share": rshare,
                     **states,
                     "method": method,
-                    "mte_level": 2 if l2 else (1 if t_active is not None else 0),
+                    "mte_level": mte_level,
                 }
             except ValueError as e:
+                mte_parse_error = str(e)
                 st.error(f"MTE input error: {e}")
 
             database.log_collaboration(
@@ -147,13 +163,25 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
             t3.metric("H (bits)", "∅" if H is None else f"{H:.2f}")
             t4.metric("rework share", "∅" if rshare is None else f"{rshare:.2f}")
 
-            if l2 and states:
+            # Informational warnings (never block results)
+            if mte_parse_error is None and t_active is not None and not mte_result["valid"]:
+                if T is None:
+                    st.warning("t_active given but T is blank → τ_E = ∅. Enter T (recorded turns).")
+                elif Tu is None:
+                    st.warning("T∅ is blank → τ_E = ∅. Enter 0 if no turns were missed, or a count if some were.")
+                elif T + Tu == 0:
+                    st.warning("T + T∅ = 0 → τ_E = ∅. Add at least one turn.")
+
+            if l2 and states and all(v is None for v in states.values()):
+                st.warning("Level 2 checked but no state values provided → H = ∅ and mte_level = 1.")
+
+            # State sum check: only when all 6 states present
+            if l2 and states and all(v is not None for v in states.values()) and t_active:
                 ssum = mte_calc.state_sum(states)
-                if ssum is not None and t_active:
-                    if abs(ssum - t_active) > max(1.0, 0.02 * t_active):
-                        st.warning(
-                            f"State sum {ssum:.1f}s ≠ t_active {t_active:.1f}s — check state inputs."
-                        )
+                if ssum is not None and abs(ssum - t_active) > max(1.0, 0.02 * t_active):
+                    st.warning(
+                        f"State sum {ssum:.1f}s ≠ t_active {t_active:.1f}s — check state inputs."
+                    )
 
             st.caption(
                 "Observed cost only, not C_true (Theorem 1, MTE v3.0). "
