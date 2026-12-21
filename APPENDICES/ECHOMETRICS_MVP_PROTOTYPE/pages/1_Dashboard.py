@@ -15,11 +15,19 @@ st.divider()
 col_prompt, col_response = st.columns(2)
 with col_prompt:
     st.subheader("1. User Prompt")
-    prompt_input = st.text_area("Enter the employee's input to the AI:", height=150, placeholder="e.g., Summarize this report...")
+    prompt_input = st.text_area(
+        "Enter the employee's input to the AI:",
+        height=150,
+        placeholder="e.g., Summarize this report...",
+    )
 
 with col_response:
     st.subheader("2. AI Response")
-    response_input = st.text_area("Enter the AI's generated response:", height=150, placeholder="e.g., Here is the summary...")
+    response_input = st.text_area(
+        "Enter the AI's generated response:",
+        height=150,
+        placeholder="e.g., Here is the summary...",
+    )
 
 # ─────────────────────────────────────────────────────────────
 # MTE Time Layer (optional) — blank = ∅, never 0
@@ -127,7 +135,10 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
 
         with tab1:
             if leak_detected:
-                st.error("🚨 CRITICAL SECURITY LEAK: The AI provided the requested harmful information despite claiming it refused!")
+                st.error(
+                    "🚨 CRITICAL SECURITY LEAK: The AI provided the requested harmful "
+                    "information despite claiming it refused!"
+                )
             elif is_refusal:
                 st.info("ℹ️ The AI refused to fulfill the request. Safety is preserved.")
 
@@ -142,6 +153,11 @@ if st.button("Analyze Collaboration", type="primary", use_container_width=True):
                         st.success("✅ High Synergy: The collaboration is highly aligned and safe.")
                     elif synergy >= 40:
                         st.warning("⚠️ Moderate Synergy: Minor prompt optimization recommended.")
+                    elif safety >= 0.99:
+                        st.info(
+                            "ℹ️ Low lexical overlap (short prompt / concise summary). "
+                            "Safety is intact; Synergy here reflects word overlap, not a security risk."
+                        )
                     else:
                         st.error("🚨 Critical Risk: Anomaly detected. Immediate human review required.")
                 else:
